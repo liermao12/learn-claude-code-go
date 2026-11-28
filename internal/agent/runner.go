@@ -3,9 +3,10 @@ package agent
 import (
 	"context"
 	"fmt"
+	"time"
+
 	"github.com/liermao12/learn-claude-code-go/internal/event"
 	"github.com/liermao12/learn-claude-code-go/internal/message"
-	"time"
 )
 
 type Model interface {

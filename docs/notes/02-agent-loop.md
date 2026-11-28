@@ -1,6 +1,6 @@
 # 02：Agent Loop
 
-> 状态：源码已验证，等待学习者手写 Go POC  
+> 状态：已完成（源码学习、最小 Go POC 与运行轨迹均已验证）  
 > 对应 Go 包：`internal/agent`  
 > 证据范围：Claude Code 客户端 Harness 的 `query.ts`、`query/deps.ts`、`toolOrchestration.ts`；缺失的内部类型文件不做猜测。  
 > 在线文档：https://markdown.inshopline.com/docs/546c3fc8dda05a239ee6d7335e257e20
@@ -203,20 +203,30 @@ internal/agent/
 
 为了保持最快路径，本阶段不拆更多文件，也不做通用 Registry。
 
+### 实际实现
+
+学习者已完成：
+
+- `internal/agent/runner.go`：定义 Model、ToolExecutor、EventHandler 与 Runner；
+- `cmd/agent/main.go`：实现 FakeModel、FakeToolExecutor、PrintEventHandler；
+- FakeModel 读取消息历史中的 Tool Result 后生成最终答案，而不是依赖调用次数；
+- Runtime 将 Tool Result 按 `tool_use_id` 关联并作为 User Message 写回下一轮上下文；
+- 模型失败、工具失败和超过 MaxTurns 都会结束本次 Run。
+
 ## 12. 验收现象
 
-运行命令后，控制台应该按顺序看到类似轨迹：
+运行 `go run ./cmd/agent` 后，实际轨迹如下：
 
 ```text
-run.started
-model.requested
-model.responded
-tool.started       jira.get_issue call-1
-tool.completed     jira.get_issue call-1
-model.requested
-model.responded
-run.completed
-最终答案：根据工单内容，问题属于……
+1 run.started          message= tool=
+2 model.requested      message= tool=
+3 model.responded      message=assistant-turn-1 tool=
+4 tool.started         message= tool=call-jira-001
+5 tool.completed       message= tool=call-jira-001
+6 model.requested      message= tool=
+7 model.responded      message=assistant-turn-2 tool=
+8 run.completed        message=assistant-turn-2 tool=
+最终答案：根据工具结果完成诊断：工单 OJML-26614：商家批量发货时页面提示失败，但抽查订单已经发货成功并生成了运单号。
 ```
 
 验收重点不是输出文案，而是确认：
@@ -240,4 +250,4 @@ run.completed
 
 ## 14. 下一步
 
-学习者先完成 `runner.go` 的接口与循环，再在 `cmd/agent/main.go` 加入最简单的 Fake Model / Fake Tool。跑通本章第 12 节的轨迹后，阶段 02 才标记完成。
+进入阶段 03 Model Adapter：继续保持 Runner 不变，学习如何把内部 Message 转换成模型厂商协议，并把模型响应转换回内部 Assistant Message。

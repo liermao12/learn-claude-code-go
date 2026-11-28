@@ -4,10 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
+
 	"github.com/liermao12/learn-claude-code-go/internal/agent"
 	"github.com/liermao12/learn-claude-code-go/internal/event"
 	"github.com/liermao12/learn-claude-code-go/internal/message"
-	"time"
 )
 
 type FakeModel struct{}
@@ -46,7 +47,7 @@ func (*FakeModel) Call(ctx context.Context, messages []message.Message) (message
 				ToolUseID: "call-jira-001",
 				ToolName:  "jira.get_issue",
 				Input: json.RawMessage(
-					`{\"issue_key\":\"OJML-26614\"}`,
+					`{"issue_key":"OJML-26614"}`,
 				),
 			},
 		},

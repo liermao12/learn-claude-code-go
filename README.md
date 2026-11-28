@@ -21,5 +21,5 @@
 go run ./cmd/agent
 ```
 
-阶段 01 已完成。阶段 02 的源码学习笔记已经准备好，等待学习者手写 Agent Loop，并使用 Fake Model 与 Fake Tool 跑通核心循环。
+阶段 01、02 已完成。阶段 02 已使用 Fake Model 与 Fake Tool 跑通“模型请求工具 → Runtime 执行 → 结果写回上下文 → 模型输出最终答案”的核心循环。下一阶段学习 Model Adapter。
 
