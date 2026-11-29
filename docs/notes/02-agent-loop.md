@@ -3,7 +3,6 @@
 > 状态：已完成（源码学习、最小 Go POC 与运行轨迹均已验证）  
 > 对应 Go 包：`internal/agent`  
 > 证据范围：Claude Code 客户端 Harness 的 `query.ts`、`query/deps.ts`、`toolOrchestration.ts`；缺失的内部类型文件不做猜测。  
-> 在线文档：https://markdown.inshopline.com/docs/546c3fc8dda05a239ee6d7335e257e20
 
 ## 1. 学习目标
 

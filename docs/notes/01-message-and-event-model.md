@@ -3,7 +3,6 @@
 > 状态：源码已验证，学习者已完成最小 Go POC  
 > 对应 Go 包：`internal/message`、`internal/event`  
 > 证据范围：Claude Code 客户端 Harness 源码快照；缺失的内部类型文件不做猜测。
-> https://markdown.inshopline.com/docs/2fedd54d696f8d9cbe49774c31b66135#01message--event-model
 
 ## 1. 学习目标
 

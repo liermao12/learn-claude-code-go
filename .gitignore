@@ -7,4 +7,5 @@ coverage.out
 *.log
 .env
 .env.local
+.local/
 

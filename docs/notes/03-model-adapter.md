@@ -3,7 +3,6 @@
 > 状态：已完成（源码学习、Go POC、Potemkinx 真实链路验证）  
 > 对应 Go 包：`internal/model`  
 > 证据范围：Claude Code 客户端 Harness 的 `query/deps.ts`、`services/api/claude.ts`、`services/api/client.ts`、`utils/messages.ts`、`utils/api.ts`。当前源码快照缺少 `src/types/message.*`，本文不猜测缺失类型的完整定义。  
-> 在线文档：https://markdown.inshopline.com/docs/57de4732d026c638bc2e5b333645ac33
 
 ## 1. 学习目标
 

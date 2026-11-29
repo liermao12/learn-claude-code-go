@@ -86,12 +86,4 @@
 
 ## 7. 在线文档登记
 
-每个阶段只维护一篇在线文档，默认 `private`。修改本地笔记后，先读取线上最新版本，再使用相同 `hashId` 整篇更新，避免产生重复文档。
-
-| 阶段 | 文档 | hashId | 在线链接 |
-| --- | --- | --- | --- |
-| 00 | Claude Code Agent Harness 架构总览 | `4af445325b6207c373c4b056e23a696a` | [查看](https://markdown.inshopline.com/docs/4af445325b6207c373c4b056e23a696a) |
-| 01 | Message / Event Model | `2fedd54d696f8d9cbe49774c31b66135` | [查看](https://markdown.inshopline.com/docs/2fedd54d696f8d9cbe49774c31b66135) |
-| 02 | Agent Loop | `546c3fc8dda05a239ee6d7335e257e20` | [查看](https://markdown.inshopline.com/docs/546c3fc8dda05a239ee6d7335e257e20) |
-| 03 | Model Adapter | `57de4732d026c638bc2e5b333645ac33` | [查看](https://markdown.inshopline.com/docs/57de4732d026c638bc2e5b333645ac33) |
-| 04 | Tool System | `b2c71cffd8ad3d33f09037645c192b1f` | [查看](https://markdown.inshopline.com/docs/b2c71cffd8ad3d33f09037645c192b1f) |
+在线文档链接和文档标识属于本地环境信息，统一保存在 `.local/online-docs.md`。`.local/` 已加入 `.gitignore`，不提交到 Git。

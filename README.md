@@ -9,11 +9,11 @@
 学习入口：
 
 - [学习与实现计划](docs/LEARNING_PLAN.md)
-- [Claude Code 架构总览](docs/00-architecture-overview.md)（[在线版](https://markdown.inshopline.com/docs/4af445325b6207c373c4b056e23a696a)）
+- [Claude Code 架构总览](docs/00-architecture-overview.md)
 - [统一术语表](docs/TERMS.md)
-- [阶段 01：Message / Event Model](docs/notes/01-message-and-event-model.md)（[在线版](https://markdown.inshopline.com/docs/2fedd54d696f8d9cbe49774c31b66135)）
-- [阶段 02：Agent Loop](docs/notes/02-agent-loop.md)（[在线版](https://markdown.inshopline.com/docs/546c3fc8dda05a239ee6d7335e257e20)）
-- [阶段 03：Model Adapter](docs/notes/03-model-adapter.md)（[在线版](https://markdown.inshopline.com/docs/57de4732d026c638bc2e5b333645ac33)）
+- [阶段 01：Message / Event Model](docs/notes/01-message-and-event-model.md)
+- [阶段 02：Agent Loop](docs/notes/02-agent-loop.md)
+- [阶段 03：Model Adapter](docs/notes/03-model-adapter.md)
 - [模块学习笔记模板](docs/notes/TEMPLATE.md)
 
 ## 运行

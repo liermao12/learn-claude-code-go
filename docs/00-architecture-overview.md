@@ -3,7 +3,6 @@
 > 状态：源码已验证，尚未进行 Go 行为 POC  
 > 源码快照：本地 `claude-code-analysis/src`  
 > 范围限制：本文分析客户端 Harness，不推断 Claude 模型或服务端内部实现。
-> sl-markdown: https://markdown.inshopline.com/docs/4af445325b6207c373c4b056e23a696a
 
 ## 1. 本阶段要回答的问题
 

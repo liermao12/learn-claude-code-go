@@ -4,7 +4,6 @@
 > 对应 Go 包：`internal/tool`  
 > 证据范围：Claude Code 客户端 Harness 的 `Tool.ts`、`tools.ts`、`services/tools/toolExecution.ts`、`services/tools/StreamingToolExecutor.ts`、`utils/api.ts` 与具体工具实现。  
 > 边界：本阶段只学习工具定义、注册、查找、参数校验、调用和结果回填；Hook、权限、预算、取消、并发和 MCP 留到后续阶段。
-> 在线文档：https://markdown.inshopline.com/docs/b2c71cffd8ad3d33f09037645c192b1f
 
 ## 1. 学习目标
 
