@@ -72,7 +72,7 @@ flowchart TD
 
 ```text
 messages = [
-  user: "排查 OJML-26614"
+  user: "排查 TICKET-26614"
 ]
 ```
 
@@ -86,7 +86,7 @@ assistant:
   tool_use:
     id: call-1
     name: jira.get_issue
-    input: {"issue_key":"OJML-26614"}
+    input: {"issue_key":"TICKET-26614"}
 ```
 
 ### Runtime 执行 Fake Tool
@@ -226,7 +226,7 @@ internal/agent/
 6 model.requested      message= tool=
 7 model.responded      message=assistant-turn-2 tool=
 8 run.completed        message=assistant-turn-2 tool=
-最终答案：根据工具结果完成诊断：工单 OJML-26614：商家批量发货时页面提示失败，但抽查订单已经发货成功并生成了运单号。
+最终答案：根据工具结果完成诊断：工单 TICKET-26614：商家批量发货时页面提示失败，但抽查订单已经发货成功并生成了运单号。
 ```
 
 验收重点不是输出文案，而是确认：

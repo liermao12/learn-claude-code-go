@@ -4,11 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"os"
 	"time"
 
 	"github.com/liermao12/learn-claude-code-go/internal/agent"
 	"github.com/liermao12/learn-claude-code-go/internal/event"
 	"github.com/liermao12/learn-claude-code-go/internal/message"
+	"github.com/liermao12/learn-claude-code-go/internal/model"
+	"github.com/liermao12/learn-claude-code-go/internal/tool"
 )
 
 type FakeModel struct{}
@@ -40,28 +44,17 @@ func (*FakeModel) Call(ctx context.Context, messages []message.Message) (message
 		Content: []message.ContentBlock{
 			{
 				Type: message.BlockText,
-				Text: "我需要先读取 OJML 工单内容。",
+				Text: "我需要先读取工单内容。",
 			},
 			{
 				Type:      message.BlockToolUse,
 				ToolUseID: "call-jira-001",
 				ToolName:  "jira.get_issue",
 				Input: json.RawMessage(
-					`{"issue_key":"OJML-26614"}`,
+					`{"issue_key":"TICKET-26614"}`,
 				),
 			},
 		},
-	}, nil
-}
-
-type FakeToolExecutor struct{}
-
-func (*FakeToolExecutor) Execute(ctx context.Context, toolUse message.ContentBlock) (message.ContentBlock, error) {
-
-	return message.ContentBlock{
-		Output: "工单 OJML-26614：商家批量发货时页面提示失败，" +
-			"但抽查订单已经发货成功并生成了运单号。",
-		IsError: false,
 	}, nil
 }
 
@@ -79,9 +72,27 @@ func (*PrintEventHandler) Handle(evt event.Event) {
 
 func main() {
 	fmt.Println("learn-claude-code-go: Agent Harness learning project")
+
+	registry := tool.NewRegistry()
+	err := registry.Register(&tool.JiraGetIssueTool{})
+	if err != nil {
+		panic(err)
+	}
+
+	anthropicModel := &model.AnthropicModel{
+		Client:     &http.Client{Timeout: 120 * time.Second},
+		BaseURL:    os.Getenv("MODEL_BASE_URL"),
+		APIKey:     os.Getenv("MODEL_API_KEY"),
+		EndUser:    os.Getenv("MODEL_USER"),
+		APIVersion: "2023-06-01",
+		Model:      "deepseek-v4-flash",
+		MaxTokens:  4096,
+		Tools:      registry.Definitions(),
+	}
+
 	runner := agent.Runner{
-		Model:        &FakeModel{},
-		ToolExecutor: &FakeToolExecutor{},
+		Model:        anthropicModel,
+		ToolExecutor: registry,
 		EventHandler: &PrintEventHandler{},
 		MaxTurns:     5,
 	}
@@ -105,7 +116,7 @@ func main() {
 		Content: []message.ContentBlock{
 			{
 				Type: message.BlockText,
-				Text: "诊断 OJML-26614",
+				Text: "诊断 TICKET-26614",
 			},
 		},
 	}
@@ -117,5 +128,9 @@ func main() {
 		fmt.Println("运行失败：", err)
 		return
 	}
-	fmt.Println("最终答案：", result.Content[0].Text)
+	for _, block := range result.Content {
+		if block.Type == message.BlockText {
+			fmt.Println("最终答案：", block.Text)
+		}
+	}
 }

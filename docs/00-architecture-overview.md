@@ -202,7 +202,7 @@ Claude Code 同一套核心可以服务交互式 REPL、Headless/SDK 和其他�
 
 | Claude Code 角色 | 交易工单 Agent 中的对应职责 |
 | --- | --- |
-| User Input | OJML 工单号和诊断要求 |
+| User Input | 工单号和诊断要求 |
 | Skill / Context | `trade-ticket-triage` 规则、领域知识和当前工单材料 |
 | Agent Loop | 一排到底的多轮取证过程 |
 | Tool / MCP | Jira、订单、日志、知识库和源码查询 |
