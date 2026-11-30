@@ -1,5 +1,7 @@
 # Claude Code Harness 学习与 Go 实现计划
 
+> 本文是核心篇。生产级增强能力单独维护在 [Agent Runtime 增强教程实施计划](ADVANCED_LEARNING_PLAN.md)，包括 Streaming、模型可靠性与路由、Tool 编排、MCP 进阶、安全沙箱、Multi-Agent、进程生命周期、分布式服务化、Memory 与高级评估。
+
 ## 1. 目标
 
 本项目不是逐行翻译 Claude Code，也不追求做一个新的终端产品。目标是：
@@ -52,7 +54,7 @@
 | 02 | Agent Loop | 模型、工具和终止条件如何构成循环 | `internal/agent` | Fake Model 调用工具后给出最终答案 | 已完成 |
 | 03 | Model Adapter | 如何隔离模型厂商协议 | `internal/model` | Fake 与 HTTP Adapter 可替换 | 已完成 |
 | 04 | Tool System | 工具注册、校验、执行、结果回填如何统一 | `internal/tool` | 正常、参数错误、执行失败 | 源码学习完成，等待手写 |
-| 05 | MCP Client | MCP 工具如何发现并映射成统一 Tool | `internal/mcp` | 连接测试 MCP 并执行工具 | 计划中 |
+| 05 | MCP Client | MCP 工具如何发现并映射成统一 Tool | `internal/mcp` | 连接测试 MCP 并执行工具 | 源码学习完成，等待手写 |
 | 06 | Hook / Permission / Budget / Cancel | 生命周期 Hook、执行前拦截、预算和取消如何生效 | `internal/policy` | Hook、白名单、次数上限、超时、取消 | 计划中 |
 | 07 | Artifact Store | 超大工具结果怎样落盘和按需读取 | `internal/artifact` | 大日志不直接撑爆上下文 | 计划中 |
 | 08 | Context / Compact | 工作上下文如何组装、裁剪和压缩 | `internal/context` | 压缩后仍保留关键证据 | 计划中 |
@@ -69,7 +71,7 @@
 - 核心循环不依赖 CLI、Web UI 或数据库。
 - 模型消息、运行事件、持久化记录使用不同类型，不用一个大结构包揽所有职责。
 - 先保证确定性测试，再进行真实工单实验。
-- 不复制与学习目标无关的 Claude Code 产品功能，例如终端渲染、远程控制、插件市场和多 Agent 协作。
+- 核心篇不复制与最小 Harness 无关的 Claude Code 产品功能，例如终端渲染、远程控制、插件市场和多 Agent 协作；其中对 Runtime 选型有价值的高级机制放到增强篇单独学习。
 
 ## 6. 面向交易工单的最终验收
 

@@ -4,15 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net/http"
-	"os"
-	"time"
-
 	"github.com/liermao12/learn-claude-code-go/internal/agent"
 	"github.com/liermao12/learn-claude-code-go/internal/event"
+	"github.com/liermao12/learn-claude-code-go/internal/mcp"
 	"github.com/liermao12/learn-claude-code-go/internal/message"
-	"github.com/liermao12/learn-claude-code-go/internal/model"
 	"github.com/liermao12/learn-claude-code-go/internal/tool"
+	"time"
 )
 
 type FakeModel struct{}
@@ -48,8 +45,8 @@ func (*FakeModel) Call(ctx context.Context, messages []message.Message) (message
 			},
 			{
 				Type:      message.BlockToolUse,
-				ToolUseID: "call-jira-001",
-				ToolName:  "jira.get_issue",
+				ToolUseID: "call-mcp-001",
+				ToolName:  "mcp__ticket__get_issue",
 				Input: json.RawMessage(
 					`{"issue_key":"TICKET-26614"}`,
 				),
@@ -73,13 +70,40 @@ func (*PrintEventHandler) Handle(evt event.Event) {
 func main() {
 	fmt.Println("learn-claude-code-go: Agent Harness learning project")
 
+	ctx := context.Background()
 	registry := tool.NewRegistry()
-	err := registry.Register(&tool.JiraGetIssueTool{})
-	if err != nil {
+
+	fakeMCP := mcp.NewFakeClient(
+		[]mcp.RemoteToolDefinition{
+			{
+				Name:        "get_issue",
+				Description: "根据工单号读取工单内容",
+				InputSchema: json.RawMessage(`{
+                "type": "object",
+                "properties": {
+                    "issue_key": {
+                        "type": "string"
+                    }
+                },
+                "required": ["issue_key"]
+            }`),
+			},
+		},
+		map[string]mcp.Result{
+			"get_issue": {
+				Content: "模拟工单内容：商家反馈订单状态展示异常。",
+				IsError: false,
+			},
+		},
+	)
+
+	if err := mcp.LoadTools(ctx, "ticket", fakeMCP, registry); err != nil {
 		panic(err)
 	}
 
-	anthropicModel := &model.AnthropicModel{
+	defer fakeMCP.Close()
+
+	/*anthropicModel := &model.AnthropicModel{
 		Client:     &http.Client{Timeout: 120 * time.Second},
 		BaseURL:    os.Getenv("MODEL_BASE_URL"),
 		APIKey:     os.Getenv("MODEL_API_KEY"),
@@ -88,10 +112,10 @@ func main() {
 		Model:      "deepseek-v4-flash",
 		MaxTokens:  4096,
 		Tools:      registry.Definitions(),
-	}
+	}*/
 
 	runner := agent.Runner{
-		Model:        anthropicModel,
+		Model:        &FakeModel{},
 		ToolExecutor: registry,
 		EventHandler: &PrintEventHandler{},
 		MaxTurns:     5,
@@ -123,7 +147,7 @@ func main() {
 
 	msgs := []message.Message{msg1, msg2}
 
-	result, err := runner.Run(context.Background(), "1", msgs)
+	result, err := runner.Run(ctx, "1", msgs)
 	if err != nil {
 		fmt.Println("运行失败：", err)
 		return

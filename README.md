@@ -9,6 +9,7 @@
 学习入口：
 
 - [学习与实现计划](docs/LEARNING_PLAN.md)
+- [Agent Runtime 增强教程实施计划](docs/ADVANCED_LEARNING_PLAN.md)
 - [Claude Code 架构总览](docs/00-architecture-overview.md)
 - [统一术语表](docs/TERMS.md)
 - [阶段 01：Message / Event Model](docs/notes/01-message-and-event-model.md)
