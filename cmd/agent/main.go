@@ -4,12 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"strings"
+	"time"
+
 	"github.com/liermao12/learn-claude-code-go/internal/agent"
 	"github.com/liermao12/learn-claude-code-go/internal/event"
 	"github.com/liermao12/learn-claude-code-go/internal/mcp"
 	"github.com/liermao12/learn-claude-code-go/internal/message"
 	"github.com/liermao12/learn-claude-code-go/internal/tool"
-	"time"
 )
 
 type FakeModel struct{}
@@ -46,9 +49,9 @@ func (*FakeModel) Call(ctx context.Context, messages []message.Message) (message
 			{
 				Type:      message.BlockToolUse,
 				ToolUseID: "call-mcp-001",
-				ToolName:  "mcp__ticket__get_issue",
+				ToolName:  "mcp__local__lookup_record",
 				Input: json.RawMessage(
-					`{"issue_key":"TICKET-26614"}`,
+					`{"key":"demo-001"}`,
 				),
 			},
 		},
@@ -73,36 +76,53 @@ func main() {
 	ctx := context.Background()
 	registry := tool.NewRegistry()
 
-	fakeMCP := mcp.NewFakeClient(
-		[]mcp.RemoteToolDefinition{
-			{
-				Name:        "get_issue",
-				Description: "根据工单号读取工单内容",
-				InputSchema: json.RawMessage(`{
-                "type": "object",
-                "properties": {
-                    "issue_key": {
-                        "type": "string"
-                    }
-                },
-                "required": ["issue_key"]
-            }`),
-			},
-		},
-		map[string]mcp.Result{
-			"get_issue": {
-				Content: "模拟工单内容：商家反馈订单状态展示异常。",
-				IsError: false,
-			},
+	serverName := strings.TrimSpace(os.Getenv("MCP_SERVER_NAME"))
+	if serverName == "" {
+		serverName = "local"
+	}
+
+	mcpURL := strings.TrimSpace(os.Getenv("MCP_BASE_URL"))
+	headers := map[string]string{}
+	if mcpURL == "" {
+		mcpURL = "http://127.0.0.1:8090/mcp"
+		headers["X-Learning-Client"] = "agent-harness"
+	}
+	if token := strings.TrimSpace(os.Getenv("MCP_API_TOKEN")); token != "" {
+		headers["Authorization"] = "Bearer " + token
+	}
+	if endUser := strings.TrimSpace(os.Getenv("MCP_END_USER")); endUser != "" {
+		headers["X-End-User"] = endUser
+	}
+
+	sdkClient := mcp.NewSDKClient(
+		mcp.Config{
+			Name:    serverName,
+			URL:     mcpURL,
+			Headers: headers,
 		},
 	)
 
-	if err := mcp.LoadTools(ctx, "ticket", fakeMCP, registry); err != nil {
+	if err := mcp.LoadTools(
+		ctx,
+		serverName,
+		sdkClient,
+		registry,
+	); err != nil {
 		panic(err)
 	}
 
-	defer fakeMCP.Close()
+	defer sdkClient.Close()
 
+	for _, definition := range registry.Definitions() {
+		fmt.Println("已加载工具：", definition.Name)
+	}
+
+	// 连接真实 MCP 时，先只验证握手和工具发现。
+	// 当前 FakeModel 固定调用本地测试工具，不能直接用于未知的远端工具 Schema。
+	if strings.EqualFold(strings.TrimSpace(os.Getenv("MCP_LIST_ONLY")), "true") {
+		fmt.Println("MCP 连接与工具发现验证完成。")
+		return
+	}
 	/*anthropicModel := &model.AnthropicModel{
 		Client:     &http.Client{Timeout: 120 * time.Second},
 		BaseURL:    os.Getenv("MODEL_BASE_URL"),

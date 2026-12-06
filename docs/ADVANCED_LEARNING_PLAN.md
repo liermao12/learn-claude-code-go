@@ -34,6 +34,7 @@
 - Model Adapter；
 - Tool System；
 - MCP Client；
+- Minimal MCP Client；
 - Hook / Permission / Budget / Cancel；
 - Context / Compact；
 - Session / Resume；
@@ -180,9 +181,12 @@ OrderedResultCollector
 
 ## 9. E05：Advanced MCP
 
+本阶段先用一个 `MinimalClient` 手写练习理解 JSON-RPC、初始化握手、Session ID、`tools/list` 和 `tools/call`，再转向生产环境的连接可靠性、动态能力和安全边界。该练习不属于核心篇的必做主线。
+
 ### 学习重点
 
 - stdio、Streamable HTTP、SSE 和进程内 MCP 的生命周期差异；
+- 官方 SDK 隐藏了哪些 JSON-RPC、握手和 Session 管理细节；
 - 连接握手、Capabilities、认证刷新、超时和重连；
 - `tools/list_changed` 如何原子替换 Registry 中某个 Server 的工具；
 - Tool、Resource、Prompt 与 Elicitation 的职责；

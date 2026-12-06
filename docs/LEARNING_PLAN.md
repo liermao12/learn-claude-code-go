@@ -54,7 +54,7 @@
 | 02 | Agent Loop | 模型、工具和终止条件如何构成循环 | `internal/agent` | Fake Model 调用工具后给出最终答案 | 已完成 |
 | 03 | Model Adapter | 如何隔离模型厂商协议 | `internal/model` | Fake 与 HTTP Adapter 可替换 | 已完成 |
 | 04 | Tool System | 工具注册、校验、执行、结果回填如何统一 | `internal/tool` | 正常、参数错误、执行失败 | 源码学习完成，等待手写 |
-| 05 | MCP Client | MCP 工具如何发现并映射成统一 Tool | `internal/mcp` | 连接测试 MCP 并执行工具 | 源码学习完成，等待手写 |
+| 05 | MCP Client | MCP 工具如何发现并映射成统一 Tool | `internal/mcp` | 连接测试 MCP 并执行工具 | 已完成（官方 SDK 最小版） |
 | 06 | Hook / Permission / Budget / Cancel | 生命周期 Hook、执行前拦截、预算和取消如何生效 | `internal/policy` | Hook、白名单、次数上限、超时、取消 | 计划中 |
 | 07 | Artifact Store | 超大工具结果怎样落盘和按需读取 | `internal/artifact` | 大日志不直接撑爆上下文 | 计划中 |
 | 08 | Context / Compact | 工作上下文如何组装、裁剪和压缩 | `internal/context` | 压缩后仍保留关键证据 | 计划中 |

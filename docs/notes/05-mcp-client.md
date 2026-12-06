@@ -1,8 +1,8 @@
 # 05：MCP Client
 
-> 状态：源码已验证，等待学习者手写 Go POC  
-> 对应 Go 包：`internal/mcp`  
-> 证据范围：Claude Code 客户端 Harness 的 `services/mcp/types.ts`、`services/mcp/client.ts`、`services/mcp/mcpStringUtils.ts`、`services/mcp/useManageMCPConnections.ts`、`tools/MCPTool/MCPTool.ts` 与 `tools.ts`。  
+> 状态：源码与 Go POC 均已完成，Fake Client 和官方 SDK Client 已分别验证
+> 对应 Go 包：`internal/mcp`
+> 证据范围：Claude Code 客户端 Harness 的 `services/mcp/types.ts`、`services/mcp/client.ts`、`services/mcp/mcpStringUtils.ts`、`services/mcp/useManageMCPConnections.ts`、`tools/MCPTool/MCPTool.ts` 与 `tools.ts`。
 > 边界：本阶段只学习 MCP 连接、能力协商、工具发现、Tool 适配、工具调用和结果转换；权限、Hook、预算、大结果落盘和会话持久化留到后续阶段。
 
 ## 1. 学习目标
@@ -177,7 +177,7 @@ structuredContent
 
 Claude Code 会对图片做尺寸处理，对二进制资源落盘，对结构化结果序列化，并对超大结果做截断或落盘。这说明“协议结果”不能未经处理直接塞进模型上下文。
 
-第一个 Go POC 只支持文本结果和可 JSON 序列化的 `structuredContent`，其他内容类型明确返回“不支持”，避免静默丢失。
+当前 Go POC 将 MCP `content` 内容块和 `structuredContent` 一并序列化后交给模型，避免适配层只取文本而静默丢失图片、资源等内容。后续 Artifact Store 阶段再负责图片、二进制和超大结果的落盘与按需读取。
 
 ## 10. 三类失败必须分开
 
@@ -286,7 +286,7 @@ Agent Runner 和 Model Adapter 不需要新增 MCP 分支。
 ## 14. 本阶段暂不实现
 
 - stdio 子进程和多 transport；
-- OAuth、动态 Header 和认证刷新；
+- OAuth 和认证刷新；
 - `resources`、`prompts`、elicitation；
 - `tools/list_changed` 动态刷新；
 - 连接池、自动重连和多 Server 并发连接；
@@ -297,7 +297,54 @@ Agent Runner 和 Model Adapter 不需要新增 MCP 分支。
 
 这些能力在源码中都存在，但不是理解 MCP Tool 主链路的前置条件。
 
-## 15. 源码证据
+## 15. 实现与验证结果
+
+本阶段最终保留两种 `Client` 实现，共用同一个接口、Tool Adapter、Registry 和 Agent Loop：
+
+```text
+Client
+├── FakeClient   # 确定性验证发现与调用闭环
+└── SDKClient    # 官方 Go MCP SDK + Streamable HTTP
+```
+
+最小实现由以下角色组成：
+
+| 文件 | 职责 |
+| --- | --- |
+| `internal/mcp/types.go` | 定义 Runtime 所需的稳定 Client 边界 |
+| `internal/mcp/fake_client.go` | 提供确定性的远端工具定义和结果 |
+| `internal/mcp/remote_tool.go` | 将远端 MCP Tool 适配为统一 `tool.Tool` |
+| `internal/mcp/loader.go` | Connect → ListTools → 注册到 Registry |
+| `internal/mcp/sdk_client.go` | 通过官方 Go SDK 完成连接、发现、调用和关闭 |
+| `internal/mcp/header_transport.go` | 在 SDK 创建的每次 HTTP 请求发出前注入固定 Header |
+| `cmd/mcp-server/main.go` | 提供用于真实联调的最小 Streamable HTTP Server |
+
+真实联调链路已经跑通：
+
+```text
+Agent Runner
+  → RemoteTool
+  → SDKClient
+  → Streamable HTTP
+  → learning-mcp-server.lookup_record
+  → MCP Content Block
+  → tool_result
+  → FakeModel 最终答案
+```
+
+实际发现的工具名为 `mcp__local__lookup_record`。测试 Server 强制校验 `X-Learning-Client`，因此成功连接也同时验证了自定义 Header 已覆盖初始化、工具发现和工具调用请求。
+
+最终输出中保留了下面的 JSON 外壳：
+
+```json
+{"content":[{"type":"text","text":"record \"demo-001\" found: status=active"}]}
+```
+
+这是有意保留 MCP Content Block，而不是调用失败。当前 FakeModel 只是拼接原始工具结果；真实模型会读取内容块后生成自然语言。是否把大结果或多模态内容落盘，留到 Artifact Store 阶段解决。
+
+全项目 `go test ./...` 编译验证通过。
+
+## 16. 源码证据
 
 | 结论 | 证据文件 | 符号或位置 | 等级 |
 | --- | --- | --- | --- |
@@ -314,7 +361,7 @@ Agent Runner 和 Model Adapter 不需要新增 MCP 分支。
 | MCP 结果按 content 类型转换 | 同上 | `transformResultContent()`、`transformMCPResult()` | `[CODE]` |
 | 工具列表变更通知会触发重新发现 | `<claude-code-root>/src/services/mcp/useManageMCPConnections.ts` | `tools/list_changed` handler | `[CODE]` |
 
-## 16. 验收标准
+## 17. 验收标准
 
 源码学习阶段完成标准：
 
@@ -324,23 +371,42 @@ Agent Runner 和 Model Adapter 不需要新增 MCP 分支。
 - 能区分连接失败与工具业务失败；
 - 已定义最小 Go 范围，没有把 Claude Code 的全部生产能力一次搬进 POC。
 
-Go POC 后续完成标准：
+Go POC 完成情况：
 
-- Fake MCP Client 能发现至少一个工具；
-- 远端工具只注册一次，模型 Schema 与执行实现同源；
-- Fake Model 能调用该工具并得到最终答案；
-- 取消信号能中断调用；
-- 正常结束时能关闭 Client。
+- [x] Fake MCP Client 能发现至少一个工具；
+- [x] 远端工具只注册一次，模型 Schema 与执行实现同源；
+- [x] Fake Model 能调用该工具并得到最终答案；
+- [x] 官方 SDK Client 能连接真实测试 Server 并完成 `tools/list`、`tools/call`；
+- [x] 固定 Header 能注入 SDK 创建的所有 HTTP 请求；
+- [x] 正常结束时能关闭 Client；
+- [ ] 超时和主动取消的故障注入与事件表现留到阶段 06 统一验证。
 
-## 17. 下一步手写任务
+## 18. 下一步学习任务
 
-先只创建 `internal/mcp/types.go`，手写四个最小类型：
+先让当前 `SDKClient` 接入一个真实 MCP Server，验证认证 Header、初始化握手和真实工具目录。完成真实接入后，核心篇进入阶段 06：Hook / Permission / Budget / Cancel。
+
+不依赖 SDK 手写 `MinimalClient` 的练习已移到增强篇 E05，不阻塞核心学习主线。
+
+## 19. 真实 Sage MCP 联调结果
+
+当前 `cmd/agent` 已支持通过环境变量切换 MCP Server：
 
 ```text
-Config
-Client
-RemoteToolDefinition
-Result
+MCP_BASE_URL
+MCP_SERVER_NAME
+MCP_API_TOKEN
+MCP_END_USER
+MCP_LIST_ONLY
 ```
 
-暂时不要连接真实 MCP Server，也不要写 `RemoteTool`。写完后先检查这些类型是否把 Agent Harness 与具体 SDK 解耦，再进入适配器实现。
+认证 Token 只通过运行环境注入，不写入源码、日志或学习笔记。设置 `MCP_LIST_ONLY=true` 后，程序只验证连接与工具发现，不会让当前固定脚本的 Fake Model 误调用远端工具。
+
+真实联调结果：
+
+- MCP 初始化握手成功；
+- Bearer Token 和 End User Header 生效；
+- `tools/list` 成功返回并注册 49 个工具；
+- 工具类型覆盖工单、知识库、源码、日志和订单查询等能力；
+- Client 正常关闭，进程退出码为 `0`。
+
+这次验证证明 `SDKClient → Streamable HTTP → Sage MCP` 接入链已经成立。尚未验证的是具体 `tools/call`；下一步可以选择一个无副作用工具做只读探针，再恢复真实 Model Adapter，让模型根据远端 Schema 自主选择工具。
